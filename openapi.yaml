@@ -1,0 +1,852 @@
+openapi: 3.1.0
+info:
+  title: Fashion ecommerce store with role-based administration API
+  version: 1.0.0
+  description: Threadline is an INR-priced clothing storefront for customers in
+    the Indian subcontinent, with customer profiles, unpaid preview orders, and
+    protected product and account administration. Razorpay integration follows
+    the preview; payment and fulfilment are not active in this build.
+  license:
+    name: UNLICENSED
+servers:
+  - url: /
+    description: Application server
+tags:
+  - name: health
+    description: Health checks
+  - name: product
+    description: product operations
+  - name: user
+    description: user operations
+  - name: session
+    description: session operations
+  - name: cartitem
+    description: cartitem operations
+  - name: order
+    description: order operations
+  - name: content
+    description: Project content
+security: []
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Check API availability.
+      tags:
+        - health
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a1
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a1
+        default: *a1
+  /api/products:
+    get:
+      operationId: listProducts
+      summary: List active products, optionally filtered by category.
+      tags:
+        - product
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "400": &a2
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a2
+        default: *a2
+  /api/products/{slug}:
+    get:
+      operationId: getProduct
+      summary: Get an active garment by slug.
+      tags:
+        - product
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400": &a3
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a3
+        default: *a3
+  /api/auth/register:
+    post:
+      operationId: registerCustomer
+      summary: Create a customer account; reject submitted roles.
+      tags:
+        - user
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400": &a4
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a4
+        default: *a4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+  /api/auth/sign-in:
+    post:
+      operationId: signIn
+      summary: Authenticate an active user and set a secure session cookie.
+      tags:
+        - session
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400": &a5
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a5
+        default: *a5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Session"
+  /api/auth/sign-out:
+    post:
+      operationId: signOut
+      summary: Revoke the current session.
+      tags:
+        - session
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400": &a6
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a6
+        default: *a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Session"
+  /api/profile:
+    get:
+      operationId: getProfile
+      summary: Get the signed-in user's public profile.
+      tags:
+        - user
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400": &a7
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a7
+        default: *a7
+    patch:
+      operationId: updateProfile
+      summary: Update the signed-in user's name or email, never their role.
+      tags:
+        - user
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400": &a8
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a8
+        default: *a8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+  /api/cart:
+    get:
+      operationId: getCart
+      summary: Get the signed-in customer's cart and INR subtotal.
+      tags:
+        - cartitem
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+        "400": &a9
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a9
+        default: *a9
+  /api/cart/items:
+    post:
+      operationId: addCartItem
+      summary: Add an active garment to the customer's cart.
+      tags:
+        - cartitem
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+        "400": &a10
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a10
+        default: *a10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItem"
+  /api/cart/items/{id}:
+    patch:
+      operationId: updateCartItem
+      summary: Change the quantity of an owned cart item.
+      tags:
+        - cartitem
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+        "400": &a11
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a11
+        default: *a11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItem"
+    delete:
+      operationId: removeCartItem
+      summary: Remove an owned cart item.
+      tags:
+        - cartitem
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "400": &a12
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a12
+        default: *a12
+  /api/orders:
+    post:
+      operationId: createOrder
+      summary: Validate the supported country and cart, calculate INR prices on the
+        server, record an unpaid order, and clear the cart; do not initiate
+        payment or fulfilment.
+      tags:
+        - order
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400": &a13
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a13
+        default: *a13
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+  /api/orders/{id}:
+    get:
+      operationId: getOrder
+      summary: Retrieve an order owned by the signed-in customer for checkout
+        confirmation.
+      tags:
+        - order
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400": &a14
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a14
+        default: *a14
+  /api/admin/products:
+    get:
+      operationId: listAdminProducts
+      summary: List active and archived products for administrators.
+      tags:
+        - product
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "400": &a15
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a15
+        default: *a15
+    post:
+      operationId: createProduct
+      summary: Create an INR-priced garment as an administrator.
+      tags:
+        - product
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400": &a16
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a16
+        default: *a16
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+  /api/admin/products/{id}:
+    patch:
+      operationId: updateProduct
+      summary: Edit a garment or restore an archived garment as an administrator.
+      tags:
+        - product
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400": &a17
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a17
+        default: *a17
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+    delete:
+      operationId: archiveProduct
+      summary: Remove a garment from sale without erasing order history.
+      tags:
+        - product
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "400": &a18
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a18
+        default: *a18
+  /api/admin/users:
+    get:
+      operationId: listAdminUsers
+      summary: List customer accounts and their active status.
+      tags:
+        - user
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "400": &a19
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a19
+        default: *a19
+    post:
+      operationId: createAdminCustomer
+      summary: Create a customer account as an administrator; this endpoint cannot
+        assign admin privileges.
+      tags:
+        - user
+      security: []
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400": &a20
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a20
+        default: *a20
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+  /api/admin/users/{id}:
+    delete:
+      operationId: deactivateCustomer
+      summary: Deactivate a customer and revoke their sessions while retaining order
+        records.
+      tags:
+        - user
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "400": &a21
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a21
+        default: *a21
+  /api/content:
+    get:
+      operationId: getProjectContent
+      summary: Load storefront copy, INR currency, categories, and supported
+        delivery-country configuration.
+      tags:
+        - content
+      security: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectContent"
+        "400": &a22
+          description: Client or server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404": *a22
+        default: *a22
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - ok
+        - timestamp
+      properties:
+        ok:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+    ProjectContent:
+      type: object
+      required:
+        - title
+        - content
+      properties:
+        title:
+          type: string
+        content:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    HydrationSummary:
+      type: object
+      required:
+        - todayMl
+        - goalMl
+        - weeklyMl
+        - streakDays
+      properties:
+        todayMl:
+          type: number
+        goalMl:
+          type: number
+        weeklyMl:
+          type: number
+        streakDays:
+          type: number
+    User:
+      type: object
+      description: Customer or administrator account; password hashes are never
+        returned by APIs.
+      properties:
+        id:
+          type: string
+          description: Account identifier.
+        name:
+          type: string
+          description: Display name.
+        email:
+          type: string
+          description: Unique sign-in email.
+        passwordHash:
+          type: string
+          description: Server-generated password hash; never exposed to clients.
+        role:
+          type: string
+          description: Customer or admin; public registration always creates a customer.
+        active:
+          type: boolean
+          description: Deactivated accounts cannot sign in or use existing sessions.
+        createdAt:
+          type: string
+          format: date-time
+          description: Account creation time.
+      required:
+        - id
+        - name
+        - email
+        - passwordHash
+        - role
+        - active
+        - createdAt
+    Session:
+      type: object
+      description: Revocable first-party sign-in session.
+      properties:
+        id:
+          type: string
+          description: Session identifier.
+        userId:
+          type: string
+          description: Signed-in user.
+        tokenHash:
+          type: string
+          description: Hash of the opaque cookie token.
+        expiresAt:
+          type: string
+          format: date-time
+          description: Session expiry.
+      required:
+        - id
+        - userId
+        - tokenHash
+        - expiresAt
+    Product:
+      type: object
+      description: Clothing item offered in the storefront.
+      properties:
+        id:
+          type: string
+          description: Product identifier.
+        slug:
+          type: string
+          description: Unique product URL slug.
+        name:
+          type: string
+          description: Garment name.
+        description:
+          type: string
+          description: Garment details.
+        category:
+          type: string
+          description: Clothing category.
+        priceMinor:
+          type: number
+          description: Price in paise.
+        currency:
+          type: string
+          description: INR.
+        imageUrl:
+          type: string
+          description: Garment image URL.
+        archivedAt:
+          type: string
+          format: date-time
+          description: Set when removed from the active catalog.
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - category
+        - priceMinor
+        - currency
+        - imageUrl
+    CartItem:
+      type: object
+      description: Quantity of a product in a customer's cart.
+      properties:
+        id:
+          type: string
+          description: Cart item identifier.
+        userId:
+          type: string
+          description: Cart owner.
+        productId:
+          type: string
+          description: Selected product.
+        quantity:
+          type: number
+          description: Positive whole-number quantity.
+      required:
+        - id
+        - userId
+        - productId
+        - quantity
+    Order:
+      type: object
+      description: Recorded checkout request; the preview does not collect payment or
+        initiate fulfilment.
+      properties:
+        id:
+          type: string
+          description: Order identifier.
+        userId:
+          type: string
+          description: Customer who submitted the order.
+        deliveryAddress:
+          type: string
+          description: Address supplied at checkout.
+        deliveryCountry:
+          type: string
+          description: Selected supported Indian subcontinent country.
+        totalMinor:
+          type: number
+          description: Server-calculated total in paise.
+        currency:
+          type: string
+          description: INR.
+        status:
+          type: string
+          description: Initially placed; no fulfilment is initiated in the preview.
+        paymentStatus:
+          type: string
+          description: Initially unpaid; the preview cannot mark orders paid.
+        createdAt:
+          type: string
+          format: date-time
+          description: Order creation time.
+      required:
+        - id
+        - userId
+        - deliveryAddress
+        - deliveryCountry
+        - totalMinor
+        - currency
+        - status
+        - paymentStatus
+        - createdAt
+    OrderItem:
+      type: object
+      description: Immutable snapshot of a garment and its INR price at checkout.
+      properties:
+        id:
+          type: string
+          description: Order item identifier.
+        orderId:
+          type: string
+          description: Parent order.
+        productId:
+          type: string
+          description: Original product reference.
+        productName:
+          type: string
+          description: Garment name at checkout.
+        quantity:
+          type: number
+          description: Ordered quantity.
+        unitPriceMinor:
+          type: number
+          description: Unit price in paise at checkout.
+      required:
+        - id
+        - orderId
+        - productId
+        - productName
+        - quantity
+        - unitPriceMinor
+  securitySchemes: {}
